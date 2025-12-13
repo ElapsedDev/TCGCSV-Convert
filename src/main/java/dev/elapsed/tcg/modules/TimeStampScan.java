@@ -2,6 +2,7 @@ package dev.elapsed.tcg.modules;
 
 import dev.elapsed.tcg.TCGConvert;
 import dev.elapsed.tcg.database.Configurations;
+import dev.elapsed.tcg.database.TCGDatabase;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
@@ -38,7 +39,7 @@ public class TimeStampScan implements TCGScanner {
             OffsetDateTime lastUpdatedTime = OffsetDateTime.parse(lastUpdated, DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
 
-            TCGConvert.getInstance().setScanUpdateChange(now.isAfter(lastUpdatedTime));
+            TCGDatabase.TIMESTAMP_ALLOWANCE = now.isAfter(lastUpdatedTime);
         } catch (Exception e) {
             e.printStackTrace();
         }

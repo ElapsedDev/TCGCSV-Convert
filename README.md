@@ -1,8 +1,8 @@
 # TCG CSV Exporter
 
-**TCG CSV Exporter** is a Java-based tool designed to query the `TCGCSV` endpoint, retrieve all available group and product data, and output the results into a single, well-structured CSV file.
+**TCG CSV Exporter** is a Java-based tool designed to query data sources like TCGCSV `TCGCSV`, retrieve all available group and product data, and output the results into a single, well-structured CSV file.
 
-This tool is lightweight, extensible, and intended to support TCG-related data workflows where a flat-file export is required for analysis, import, or archival.
+This tool is lightweight, extensible, and intended to support TCG related data workflows where a flat file export is required for analysis, import, or archival.
 
 ---
 
@@ -32,11 +32,10 @@ This tool is lightweight, extensible, and intended to support TCG-related data w
 
 We're just getting started! Future updates will include:
 
-- ✅ **Whitelist/Blacklist support** to include or exclude specific groups
-- ✅ **Configuration system** for easy tuning without code changes
-- ✅ **Improved placeholder handling** for missing or optional data
-- ✅ **Performance improvements** for faster endpoint querying
-- ✅ **Unit tests and CI integration** for better stability
+- [] **Whitelist/Blacklist support** to include or exclude specific groups/categories
+- [] **Improved placeholder handling** for missing or optional data
+- [] **Performance improvements** for faster endpoint querying
+- [] **Unit tests and CI integration** for better stability
 
 ---
 

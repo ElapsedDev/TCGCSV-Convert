@@ -22,8 +22,6 @@ public class ProductScan implements TCGScanner {
     public void scan() {
 
         // Make a better cache system with reading the manifest endpoint
-        if (Configurations.CACHE_PRODUCT_QUERY) return;
-
         try {
             for (int groupID : TCGDatabase.GROUPS.keySet()) {
 
@@ -45,7 +43,7 @@ public class ProductScan implements TCGScanner {
                     throw new IOException("HTTP " + response.statusCode() + " — " + response.body());
                 }
 
-                TCGConvert.getInstance().incrementScanCount();
+                TCGDatabase.SCAN_COUNT++;
 
                 JsonNode root = TCGConvert.getInstance().getMapper().readTree(response.body());
 
@@ -79,9 +77,7 @@ public class ProductScan implements TCGScanner {
                     product.setModifiedOn(field.modifiedOn());
                     product.setImageCount(field.imageCount());
                     product.setExtendedInfo(extendedInfo);
-                    product.setPresale(field.presaleInfo().isPresale());
-                    product.setReleasedOn(field.presaleInfo().releasedOn());
-                    product.setNote(field.presaleInfo().note());
+                    product.setPresaleInfo(field.presaleInfo());
 
                     TCGDatabase.PRODUCTS.put(product.getProductId(), product);
                     counter++;

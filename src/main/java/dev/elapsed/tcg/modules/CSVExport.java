@@ -6,6 +6,7 @@ import dev.elapsed.tcg.database.data.TCGProduct;
 
 import java.io.FileWriter;
 import java.util.Map;
+import java.util.logging.Logger;
 
 public class CSVExport implements TCGScanner {
 
@@ -38,9 +39,9 @@ public class CSVExport implements TCGScanner {
                                 .replace("{product_name}", product.getName())
                                 .replace("{product_clean_name}", product.getCleanName() == null ? "" : product.getCleanName())
                                 .replace("{product_image_url}", product.getImageUrl())
-                                .replace("{product_presale}", String.valueOf(product.isPresale()))
-                                .replace("{product_released_on}", product.getReleasedOn() == null ? "" : product.getReleasedOn())
-                                .replace("{product_note}", product.getNote() == null ? "" : product.getNote())
+                                .replace("{product_presale}", String.valueOf(product.getPresaleInfo().isPresale()))
+                                .replace("{product_released_on}", product.getPresaleInfo().releasedOn() == null ? "" : product.getPresaleInfo().releasedOn())
+                                .replace("{product_note}", product.getPresaleInfo().note() == null ? "" : product.getPresaleInfo().note())
                                 .replace("{product_url}", product.getUrl())
                                 .replace("{product_modified_on}", product.getModifiedOn())
                                 .replace("{product_image_count}", String.valueOf(product.getImageCount()));
@@ -50,7 +51,6 @@ public class CSVExport implements TCGScanner {
                          Since there are so many subtypes. We assume we can do for all or each. Gives more control
                          */
 
-
                         writer.append(row).append("\n");
                     }
                 }
@@ -58,7 +58,7 @@ public class CSVExport implements TCGScanner {
                 writer.flush();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Logger.getLogger("TCGConvert").warning(e.getMessage());
         }
     }
 }

@@ -6,20 +6,17 @@ import dev.elapsed.tcg.database.TCGDatabase;
 import dev.elapsed.tcg.database.serializer.Persist;
 import dev.elapsed.tcg.modules.*;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.net.http.HttpClient;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.EnumMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public class TCGConvert {
 
-    @Getter
-    private static TCGConvert instance;
+    private static volatile TCGConvert instance;
 
     @Getter
     private Persist persist;
@@ -28,47 +25,39 @@ public class TCGConvert {
     @Getter
     private ObjectMapper mapper;
 
-    private Map<Class<?>, TCGScanner> scanners;
-
-    @Getter @Setter
-    private boolean scanUpdateChange = false;
-    private int scanCount = 0;
+    private EnumMap<ScannerType, TCGScanner> scanners;
 
     public static void main(String[] args) {
-        new TCGConvert();
+        TCGConvert.getInstance().initialize();
     }
 
     /**
-     * Make a better query system involving bucket overflow system (forgot what its called)
+     * Add a token bucket system for rate limiting.
      *
-     * Create a better cache system with using the manifest endpoint so we dont spam the API for no reason.
+     * Create a manifest hash comparison system to avoid unnecessary scans.
      *
-     * Create a better price placeholder system. Where the client has more control
+     * Create a better price placeholder system. Where the client has more control for CSV output.
      */
 
-    public TCGConvert() {
-        instance = this;
-
-        // Must be run in this order
-        initialize();
-        registerModules();
-        scan();
-
-        Logger.getLogger("TCGConvert").log(Level.INFO, "Finished Scanning " + this.scanCount + " URL Queries");
-    }
-
-    public void incrementScanCount() {
-        this.scanCount++;
+    public static TCGConvert getInstance() {
+        if (instance == null) {
+            synchronized (TCGConvert.class) {
+                if (instance == null) {
+                    instance = new TCGConvert();
+                }
+            }
+        }
+        return instance;
     }
 
     private void registerModules() {
 
-        this.scanners = new HashMap<>();
-        this.scanners.put(TimeStampScan.class, new TimeStampScan());
-        this.scanners.put(GroupScan.class, new GroupScan());
-        this.scanners.put(ProductScan.class, new ProductScan());
-        this.scanners.put(PriceScan.class, new PriceScan());
-        this.scanners.put(CSVExport.class, new CSVExport());
+        this.scanners = new EnumMap<>(ScannerType.class);
+        this.scanners.put(ScannerType.TIMESTAMP_SCAN, new TimeStampScan());
+        this.scanners.put(ScannerType.GROUP_SCAN, new GroupScan());
+        this.scanners.put(ScannerType.PRODUCT_SCAN, new ProductScan());
+        this.scanners.put(ScannerType.PRICE_SCAN, new PriceScan());
+        this.scanners.put(ScannerType.CSV_EXPORT, new CSVExport());
     }
 
     public void scan() {
@@ -76,24 +65,27 @@ public class TCGConvert {
         long start = System.currentTimeMillis();
 
         // Must be in order
-        this.scanners.get(TimeStampScan.class).scan();
+        this.scanners.get(ScannerType.TIMESTAMP_SCAN).scan();
 
-        if (!this.scanUpdateChange && !Configurations.FORCE_SCAN) {
+        if (!TCGDatabase.TIMESTAMP_ALLOWANCE && !Configurations.FORCE_SCAN) {
             Logger.getLogger("TCGConvert").log(Level.INFO, "Skipping Scan as Update Change has not changed");
             return;
         }
 
-        TCGDatabase.LAST_SCAN = OffsetDateTime.now(ZoneOffset.UTC).toString();
+        if (TCGDatabase.MANIFEST_HASH_CHANGE || Configurations.FORCE_SCAN) {
+            this.scanners.get(ScannerType.GROUP_SCAN).scan();
+            this.scanners.get(ScannerType.PRODUCT_SCAN).scan();
+            Logger.getLogger("TCGConvert").log(Level.INFO, "Manifest Hash Change Detected, Re-Scanning Groups and Products");
+        }
 
-        this.scanners.get(GroupScan.class).scan();
-        this.scanners.get(ProductScan.class).scan();
-        this.scanners.get(PriceScan.class).scan();
-
-        this.scanners.get(CSVExport.class).scan();
+        this.scanners.get(ScannerType.PRICE_SCAN).scan();
+        this.scanners.get(ScannerType.CSV_EXPORT).scan();
 
         long end = System.currentTimeMillis();
         Logger.getLogger("TCGConvert").log(Level.INFO, "Finished Scanning in " + (end - start) + "ms");
 
+        TCGDatabase.LAST_SCAN = OffsetDateTime.now(ZoneOffset.UTC).toString();
+        TCGDatabase.MANIFEST_HASH_CHANGE = false;
         TCGDatabase.save();
     }
 
@@ -105,6 +97,11 @@ public class TCGConvert {
 
         this.client = HttpClient.newHttpClient();
         this.mapper = new ObjectMapper();
+
+        registerModules();
+        scan();
+
+        Logger.getLogger("TCGConvert").log(Level.INFO, "Finished Scanning " + TCGDatabase.SCAN_COUNT + " URL Queries");
     }
 
 }

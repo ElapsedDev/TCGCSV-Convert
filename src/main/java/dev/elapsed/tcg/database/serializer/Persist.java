@@ -17,7 +17,6 @@ public class Persist {
         return clazz.getSimpleName().toLowerCase();
     }
 
-
     public static String getName(Object o) {
         return getName(o.getClass());
     }

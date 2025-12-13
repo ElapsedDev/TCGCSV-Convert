@@ -34,7 +34,7 @@ tasks {
     }
 
     shadowJar {
-        archiveFileName.set("server.jar")
+        archiveFileName.set("TCGCSV-Converter.jar")
         destinationDirectory.set(file("out"))
     }
 }

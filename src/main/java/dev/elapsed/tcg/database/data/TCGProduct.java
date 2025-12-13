@@ -2,19 +2,22 @@ package dev.elapsed.tcg.database.data;
 
 import dev.elapsed.tcg.database.data.fields.price.PriceField;
 import dev.elapsed.tcg.database.data.fields.product.CardExtendedInfo;
+import dev.elapsed.tcg.database.data.fields.product.PresaleInfo;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Data
+@Getter @Setter
 public class TCGProduct {
 
     private int productId, groupId, categoryId, imageCount;
-    private String name, cleanName, imageUrl, url, modifiedOn, releasedOn, note;
-    private boolean isPresale;
+    private String name, cleanName, imageUrl, url, modifiedOn;
 
+    private PresaleInfo presaleInfo;
     private List<CardExtendedInfo> extendedInfo;
 
     // SubTypeName / Price Info
@@ -44,9 +47,7 @@ public class TCGProduct {
                 ", imageUrl='" + imageUrl + '\'' +
                 ", url='" + url + '\'' +
                 ", modifiedOn='" + modifiedOn + '\'' +
-                ", releasedOn='" + releasedOn + '\'' +
-                ", note='" + note + '\'' +
-                ", isPresale=" + isPresale +
+                ", presaleInfo='" + presaleInfo + '\'' +
                 ", extendedInfo=" + extendedInfo +
                 ", prices=" + prices +
                 '}';

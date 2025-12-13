@@ -19,9 +19,6 @@ public class GroupScan implements TCGScanner {
     @Override
     public void scan() {
 
-        // Make a better cache system with reading the manifest endpoint
-        if (Configurations.CACHE_GROUP_QUERY) return;
-
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://tcgcsv.com/tcgplayer/3/groups"))
@@ -39,7 +36,7 @@ public class GroupScan implements TCGScanner {
                 throw new IOException("HTTP " + response.statusCode() + " — " + response.body());
             }
 
-            TCGConvert.getInstance().incrementScanCount();
+            TCGDatabase.SCAN_COUNT++;
 
             JsonNode root = TCGConvert.getInstance().getMapper().readTree(response.body());
             ArrayNode items = (ArrayNode) root.get("results");;

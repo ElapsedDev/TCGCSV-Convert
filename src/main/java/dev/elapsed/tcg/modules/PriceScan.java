@@ -38,7 +38,7 @@ public class PriceScan implements TCGScanner {
                     throw new IOException("HTTP " + response.statusCode() + " — " + response.body());
                 }
 
-                TCGConvert.getInstance().incrementScanCount();
+                TCGDatabase.SCAN_COUNT++;
 
                 JsonNode root = TCGConvert.getInstance().getMapper().readTree(response.body());
 
