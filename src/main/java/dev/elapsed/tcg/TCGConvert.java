@@ -6,6 +6,7 @@ import dev.elapsed.tcg.database.TCGDatabase;
 import dev.elapsed.tcg.database.serializer.Persist;
 import dev.elapsed.tcg.modules.*;
 import lombok.Getter;
+import lombok.extern.java.Log;
 
 import java.net.http.HttpClient;
 import java.time.OffsetDateTime;
@@ -94,6 +95,12 @@ public class TCGConvert {
 
         TCGDatabase.load();
         Configurations.load();
+
+        if (Configurations.USER_AGENT.equals("REPLACE_WITH_YOUR_USER_AGENT")) {
+            Logger.getLogger("TCGConvert").log(Level.INFO, "You must replace User-Agent in config.json to continue");
+            System.exit(0);
+            return;
+        }
 
         this.client = HttpClient.newHttpClient();
         this.mapper = new ObjectMapper();
